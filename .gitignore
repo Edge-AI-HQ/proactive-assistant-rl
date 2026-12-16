@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+runs/
+exp1_preference/data/raw/
+.env
+.env.*
+!.env.example

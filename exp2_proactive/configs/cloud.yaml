@@ -1,0 +1,32 @@
+# exp2 P1 on 2 x H100: GPU 0 runs the vLLM server, GPU 1 runs this trainer (scripts/modal_train.py).
+model: Qwen/Qwen3.5-4B        # exp2 §4.3
+run_dir: /runs/exp2           # the Modal volume pinrl-runs
+seed: 0
+device: cuda
+dtype: bfloat16
+lora_r: 32
+lora_alpha: 64
+# same targets as exp1_preference/configs/cloud.yaml, which explains them (exp1 §6.0)
+lora_targets: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+lr: 1.0e-5
+engine: vllm
+vllm_url: http://localhost:8000
+max_new_tokens: 96  # one short card
+batch_size: 16
+steps: 50
+eval_every: 10
+exp:
+  user_llm: &haiku              # LLM that plays the user (exp2 §5.1): Claude through OpenRouter
+    provider: openai_compat
+    base_url: https://openrouter.ai/api/v1
+    model: anthropic/claude-haiku-5.5
+    api_key_env: OPENROUTER_API_KEY
+  rm: *haiku                    # RM: classify text replies, judge missed opportunities, extract hints (§3.1)
+  votes: 3                      # RM votes per judgment
+  p_min: 0.05                   # probability floor of every allowed option (§6.2)
+  lam: 0.1                      # interruption cost per dose unit (§3.2)
+  card_cap: 6                   # hard constraints (§2.3): cards per day
+  push_cap: 2                   #   and pushes per day
+  feedback_window: 180          # minutes a card has to get a reaction
+  p_complain: 0.3               # share of missed opportunities the user complains about (#16)
+  eval_days: 20                 # held-out days for the metrics
