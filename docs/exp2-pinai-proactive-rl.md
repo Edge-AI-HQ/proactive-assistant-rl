@@ -1,5 +1,7 @@
 # Experiment 2: Proactive conversation for Pin AI (when to speak, what to say)
 
+> **Status: to do.** The [README](../README.md#experiment-2-to-do) lists what is built and what is left.
+>
 > The spec for `exp2_proactive/`. Code comments cite its sections as `exp2 §4.2`. It reuses the core modules, the
 > judge and the training loop of [Experiment 1](exp1-preference-rl.md); the new parts are the simulated world,
 > feedback stitching (including silence backfill) and offline evaluation. The

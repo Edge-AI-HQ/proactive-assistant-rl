@@ -18,7 +18,7 @@ with a clipped policy-gradient loss on LoRA weights.
 | | Task | Code | Design doc |
 |---|---|---|---|
 | Experiment 1 | Learn a user's preference: the agent solves GSM8K problems for a simulated user who has a hidden style preference and asks for rewrites | `exp1_preference/` | [exp1-preference-rl.md](docs/exp1-preference-rl.md) |
-| Experiment 2 | A proactive assistant (Pin AI): at each decision point, stay silent, add a card to the feed, or send a push, and learn from how the user reacts | `exp2_proactive/` | [exp2-pinai-proactive-rl.md](docs/exp2-pinai-proactive-rl.md) |
+| Experiment 2 (to do) | A proactive assistant (Pin AI): at each decision point, stay silent, add a card to the feed, or send a push, and learn from how the user reacts | `exp2_proactive/` | [exp2-pinai-proactive-rl.md](docs/exp2-pinai-proactive-rl.md) |
 
 Both share one base package, `pinrl/`. The [engineering plan](docs/engineering-plan.md) describes its modules,
 interfaces and build phases. The design docs are the spec; code comments cite their sections as `exp1 §4.2`.
@@ -99,16 +99,21 @@ What to watch in `metrics.jsonl`:
   `logp_gap` ~0.01, ~25 s per step at batch 4).
 - Not done yet: the Rewrite-SFT comparison group (M4), and the grading scenario's student solutions.
 
-## Experiment 2
+## Experiment 2 (to do)
 
-```bash
-modal run --detach scripts/modal_train.py --exp exp2_proactive   # train in the simulated world (P1)
-python3 -m exp2_proactive.metrics                                # rule baseline on 20 held-out days; no GPU, no API
-```
+When to speak up, and what to say. The code is a tested starting point, not a finished experiment, and there are
+no results yet.
 
-Overrides are positional: `--args "steps=10 exp.p_min=0.1"`. Run directories go to `exp2` in the same volume.
+Built: the simulated day and user, the hard constraints, decision sampling, the per-span reward, a rule baseline
+(`python3 -m exp2_proactive.metrics`) and the training loop.
 
-Status: the simulated world and the P1 training loop run in smoke tests; the cloud config has not been run yet.
+To do:
+
+- [ ] Make the right moment to speak depend on the user's preferences and context. In the current simulated world
+  a few timing rules already match an oracle policy, so a trained model would have nothing to prove.
+- [ ] Add a stronger rule baseline, the missing comparison groups (status quo, SFT) and a card-quality metric.
+- [ ] Train on Modal with `--exp exp2_proactive`. The cloud config has not been run yet.
+- [ ] Learn from real feedback: log stitching, offline evaluation and the gate model (P2 in the design doc).
 
 ## Tests
 

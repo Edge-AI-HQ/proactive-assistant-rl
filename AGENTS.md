@@ -69,7 +69,7 @@ python3 -m pytest -q          # all tests; no GPU, API or network; needs the Qwe
 ruff check . && ruff format --check .
 set -a && source .env && set +a   # DEEPSEEK_API_KEY, OPENROUTER_API_KEY
 modal run --detach scripts/modal_train.py --args "--group combined --seed 0"   # experiment 1, 2 x H100
-modal run --detach scripts/modal_train.py --exp exp2_proactive                 # experiment 2
+modal run --detach scripts/modal_train.py --exp exp2_proactive                 # experiment 2 (to do, see the README)
 ```
 
 Run the tests and both ruff checks before every commit.
