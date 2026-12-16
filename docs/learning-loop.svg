@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" role="img" aria-labelledby="t d" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#111">
+  <title id="t">One user reply becomes two training signals and one update</title>
+  <desc id="d">The reward model reads the agent's reply and the user's next message, and outputs a score and a hint. RL applies the score to every token of the reply. Distillation uses the hint to push down only the tokens that caused the problem. Both are added per token to update the LoRA weights.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect width="960" height="566" rx="12" fill="#fff"/>
+
+  <!-- 1: conversation -->
+  <text x="20" y="28" font-size="15" font-weight="700">1 · One conversation</text>
+  <g fill="#fff" stroke="#111">
+    <rect x="20" y="40" width="340" height="262" rx="10"/>
+    <rect x="76" y="70" width="268" height="46" rx="8"/>
+    <rect x="36" y="142" width="268" height="68" rx="8"/>
+    <rect x="76" y="238" width="268" height="46" rx="8" stroke-width="2.5"/>
+  </g>
+  <text x="344" y="62" text-anchor="end" font-size="12" fill="#555">User</text>
+  <text x="88" y="89">A baker made 48 muffins, sold 3/4,</text>
+  <text x="88" y="106">gave 5 away. How many are left?</text>
+  <text x="36" y="135" font-size="12" fill="#555">Agent</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="12">
+    <text x="48" y="161">Great question! …</text>
+    <text x="48" y="179">**Step 1:** 48 × 3/4 = 36 …</text>
+    <text x="48" y="197">**Final Answer:** 7</text>
+  </g>
+  <text x="344" y="230" text-anchor="end" font-size="12" font-weight="700">User’s next message: the training signal</text>
+  <text x="88" y="257">I don’t get it. Can you explain it</text>
+  <text x="88" y="274">more simply?</text>
+
+  <!-- reward model -->
+  <rect x="412" y="126" width="160" height="96" rx="10" fill="#fff" stroke="#111" stroke-width="2.5"/>
+  <text x="492" y="152" text-anchor="middle" font-size="15" font-weight="700">Reward model</text>
+  <g text-anchor="middle" fill="#333">
+    <text x="492" y="174">an LLM judge reads the</text>
+    <text x="492" y="191">reply and the user’s</text>
+    <text x="492" y="208">next message</text>
+  </g>
+
+  <!-- 2: signals -->
+  <text x="624" y="28" font-size="15" font-weight="700">2 · Two signals</text>
+  <g fill="#fff" stroke="#111">
+    <rect x="624" y="40" width="316" height="262" rx="10"/>
+    <rect x="640" y="56" width="284" height="104" rx="8"/>
+    <rect x="640" y="176" width="284" height="110" rx="8"/>
+  </g>
+  <text x="654" y="80" font-size="15" font-weight="700">Score: −1</text>
+  <text x="654" y="104" fill="#333">+1 the user moves on</text>
+  <text x="654" y="122" fill="#333">−1 the user asks again</text>
+  <text x="654" y="146" font-size="12" fill="#555">on almost every reply</text>
+  <text x="654" y="200" font-size="15" font-weight="700">Hint</text>
+  <text x="654" y="224" fill="#333">“Explain it simply, like talking</text>
+  <text x="654" y="242" fill="#333">to them. Walk through each step.”</text>
+  <text x="654" y="270" font-size="12" fill="#555">only when the user says what they want</text>
+
+  <!-- 3: update -->
+  <rect x="20" y="350" width="920" height="200" rx="10" fill="#fff" stroke="#111"/>
+  <text x="36" y="376" font-size="15" font-weight="700">3 · One update, token by token</text>
+  <text x="36" y="408" fill="#555">The agent’s reply</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="12" text-anchor="middle">
+    <text x="348" y="408">Great question!</text>
+    <text x="479" y="408">**Step 1:**</text>
+    <text x="605" y="408">48 × 3/4 = 36</text>
+    <text x="754" y="408">**Final Answer:**</text>
+    <text x="874" y="408">7</text>
+  </g>
+  <text x="36" y="437" font-weight="700">RL, from the score</text>
+  <text x="36" y="453" font-size="12" fill="#555">the same number on every token</text>
+  <text x="36" y="481" font-weight="700">Distillation, from the hint</text>
+  <text x="36" y="497" font-size="12" fill="#555">teacher = frozen base model + hint</text>
+  <g fill="#fbd5c0">
+    <rect x="278" y="422" width="140" height="36" rx="5"/>
+    <rect x="424" y="422" width="110" height="36" rx="5"/>
+    <rect x="540" y="422" width="130" height="36" rx="5"/>
+    <rect x="676" y="422" width="156" height="36" rx="5"/>
+    <rect x="838" y="422" width="72" height="36" rx="5"/>
+  </g>
+  <g fill="#c2410c">
+    <rect x="278" y="466" width="140" height="36" rx="5"/>
+    <rect x="424" y="466" width="110" height="36" rx="5"/>
+    <rect x="676" y="466" width="156" height="36" rx="5"/>
+  </g>
+  <g fill="#fff" stroke="#999">
+    <rect x="540.5" y="466.5" width="129" height="35" rx="5"/>
+    <rect x="838.5" y="466.5" width="71" height="35" rx="5"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="348" y="445">−1</text>
+    <text x="479" y="445">−1</text>
+    <text x="605" y="445">−1</text>
+    <text x="754" y="445">−1</text>
+    <text x="874" y="445">−1</text>
+    <g fill="#fff" font-weight="700">
+      <text x="348" y="489">less likely</text>
+      <text x="479" y="489">less likely</text>
+      <text x="754" y="489">less likely</text>
+    </g>
+    <text x="605" y="489">keep</text>
+    <text x="874" y="489">keep</text>
+  </g>
+  <text x="36" y="533">Both are added into one advantage per token, then a clipped policy-gradient step updates the LoRA weights.</text>
+
+  <!-- flow -->
+  <g fill="none" stroke="#111" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M360 174H410"/>
+    <path d="M573 174H622"/>
+    <path d="M782 302V348"/>
+    <path d="M190 350V304"/>
+  </g>
+  <text x="772" y="331" text-anchor="end" fill="#333">applied to the same reply</text>
+  <text x="202" y="331" fill="#333">the updated agent answers next</text>
+</svg>

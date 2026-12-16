@@ -3,6 +3,11 @@
 Online reinforcement learning from conversational feedback: an assistant learns how a user wants to be helped,
 and when to speak up, from the user's next message.
 
+![One conversation goes to the reward model, which outputs a score and a hint; RL applies the score to every token of the reply, distillation uses the hint to change only some of them, and both update the agent](docs/learning-loop.svg)
+
+*How one user reply becomes one update. The conversation and the token labels are an illustration, not model
+output.*
+
 Everything is written from scratch in PyTorch + PEFT, with no RL framework. After each assistant turn, a reward
 model (RM) reads the reply and the user's next message and produces two training signals:
 
