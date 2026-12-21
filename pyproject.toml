@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinrl"
+version = "0.1.0"
+description = "Online RL from conversational feedback: a reward-model signal plus hint-based self-distillation"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.5",
+    "transformers>=4.53",
+    "peft>=0.15",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+anthropic = ["anthropic>=0.49"]  # only for LLM specs with provider: anthropic
+cloud = ["modal>=1.0"]  # to launch scripts/modal_train.py from this machine
+server = ["vllm>=0.34"]  # only where scripts/serve_vllm.sh runs (the Modal image installs it); trainer talks HTTP
+
+[tool.setuptools.packages.find]
+include = ["pinrl*", "exp1_preference*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["docs"]  # design docs hold illustrative pseudocode, not code to format

@@ -1,0 +1,42 @@
+# 2 x H100 in one Modal container (exp1 §6.2, scripts/modal_train.py): GPU 0 runs the vLLM server (policy
+# adapter + frozen base as RM), GPU 1 runs this trainer.
+model: Qwen/Qwen3.5-4B
+run_dir: /runs/exp1    # the Modal volume pinrl-runs
+device: cuda
+dtype: bfloat16
+lora_r: 32
+lora_alpha: 64
+# Qwen3.5 has 24 Gated DeltaNet layers (linear_attn.*) next to 8 full-attention layers (self_attn.*); a target
+# list that misses them does not raise. in_proj_a / in_proj_b (one output per head) are left out on purpose.
+# Check the logged trainable count (~60M at rank 32; ~42M means linear_attn was missed). exp1 §6.0
+lora_targets: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+lr: 1.0e-5
+engine: vllm
+vllm_url: http://localhost:8000
+engine_workers: 8   # sessions and eval answers in flight at once against the vLLM server
+max_new_tokens: 512
+batch_size: 16
+steps: 40
+eval_every: 5
+exp:
+  scenario: student   # student | grading
+  max_turns: 6
+  sim_user:   # DeepSeek V4.1 Flash. Thinking is on by default and would eat max_tokens, so it is off.
+    provider: openai_compat
+    base_url: https://api.deepseek.com
+    model: deepseek-flash
+    api_key_env: DEEPSEEK_API_KEY
+    extra_body: {thinking: {type: disabled}}
+  rm:                 # the frozen base on the same vLLM server; thinking off, like the policy
+    provider: openai_compat
+    base_url: http://localhost:8000/v1
+    model: Qwen/Qwen3.5-4B
+    extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  rm_votes: 3
+  evaluator:  # a different vendor than the simulated user and RM (exp1 §2.3): Claude through OpenRouter
+    provider: openai_compat
+    base_url: https://openrouter.ai/api/v1
+    model: anthropic/claude-sonnet-5.5
+    api_key_env: OPENROUTER_API_KEY
+  eval_votes: 5
+  accuracy_n: 300
